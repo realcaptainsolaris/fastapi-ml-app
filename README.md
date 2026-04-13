@@ -10,10 +10,9 @@ Each stage of the project is versioned using Git tags, allowing you to follow al
 
 - `v0.1` → Basic FastAPI model serving with Docker  
 - `v0.2` → PostgreSQL integration and prediction persistence  
-- `v0.3` → Production considerations (performance, scaling, architecture)
+- `v0.3` → Async API, scalable architecture
 
 ---
-
 ## Project Overview
 
 The project demonstrates how to:
@@ -26,6 +25,11 @@ The project demonstrates how to:
 The focus is not on complex models, but on clean structure and real-world practices.
 
 ---
+
+## Async Architecture
+The API now uses async database access while keeping model inference synchronous.
+
+
 
 ## Project Structure
 
@@ -66,7 +70,7 @@ cd fastapi-ml-app
 Check out a specific article version:
 
 ```bash
-git checkout v0.2
+git checkout v0.3
 ```
 
 ---
