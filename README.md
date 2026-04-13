@@ -1,20 +1,29 @@
 # FastAPI ML API (Article Series)
 
-This repository contains the code for a three-part article series on serving machine learning models with FastAPI. The focus is on building a clean, reproducible setup that separates model training from inference and runs consistently using Docker.
+This repository contains the code for a three-part article series on serving machine learning models with FastAPI. The goal is to move from a simple model API to a more realistic, production-oriented system step by step.
 
-The project demonstrates how a simple scikit-learn model can be exposed as an HTTP API and consumed by other systems. While the model itself is intentionally simple, the surrounding structure reflects real-world practices.
+Each stage of the project is versioned using Git tags, allowing you to follow along with the exact state of the code for each article.
+
+---
+
+## Version Overview
+
+- `v0.1` → Basic FastAPI model serving with Docker  
+- `v0.2` → PostgreSQL integration and prediction persistence  
+- `v0.3` → Production considerations (performance, scaling, architecture)
 
 ---
 
 ## Project Overview
 
-The repository is organized into three main parts:
+The project demonstrates how to:
 
-- `ml/` contains the training logic  
-- `model/` stores the serialized model artifact  
-- `app/` contains the FastAPI application  
+- train and persist a machine learning model  
+- expose it via a FastAPI service  
+- store predictions in a database  
+- run everything in a reproducible Docker setup  
 
-This separation ensures that training happens offline, while the API only handles inference.
+The focus is not on complex models, but on clean structure and real-world practices.
 
 ---
 
@@ -24,15 +33,18 @@ This separation ensures that training happens offline, while the API only handle
 fastapi-ml-api/
 │
 ├── app/
-│   ├── main.py
-│   ├── model.py
-│   └── schema.py
+│   ├── main.py        # FastAPI entrypoint
+│   ├── model.py       # model loading
+│   ├── schema.py      # request/response schemas
+│   ├── db.py          # database setup
+│   ├── models.py      # ORM models
+│   └── crud.py        # database operations
 │
 ├── ml/
-│   └── train.py
+│   └── train.py       # model training script
 │
 ├── model/
-│   └── model.joblib
+│   └── model.joblib   # serialized model
 │
 ├── pyproject.toml
 ├── uv.lock
@@ -42,25 +54,32 @@ fastapi-ml-api/
 
 ---
 
-## Setup
+## Getting Started
 
-Initialize the project with uv and install dependencies:
+Clone the repository:
 
 ```bash
-uv sync
+git clone https://github.com/realcaptainsolaris/fastapi-ml-app
+cd fastapi-ml-app
+```
+
+Check out a specific article version:
+
+```bash
+git checkout v0.2
 ```
 
 ---
 
 ## Training the Model
 
-Before starting the API, the model must be trained and saved:
+Before starting the API, train and persist the model:
 
 ```bash
 uv run ml/train.py
 ```
 
-This will create the file:
+This will create:
 
 ```text
 model/model.joblib
@@ -68,12 +87,12 @@ model/model.joblib
 
 ---
 
-## Running the API
+## Running the Application
 
-Start the application using Docker Compose:
+Start the full setup (API + PostgreSQL):
 
 ```bash
-docker compose up -d --build
+docker compose up --build
 ```
 
 The API will be available at:
@@ -86,7 +105,7 @@ http://localhost:8000
 
 ## Testing the API
 
-You can use curl to send a prediction request:
+Send a prediction request:
 
 ```bash
 curl -X POST "http://localhost:8000/predict" \
@@ -106,19 +125,25 @@ Example response:
 
 ---
 
-## Versioning
+## Inspecting Stored Predictions
 
-Each article in the series corresponds to a Git tag.
-
-To check out the code for the first article:
+Connect to the PostgreSQL container:
 
 ```bash
-git checkout v0.1
+docker exec -it fastapi-ml-app-db-1 psql -U postgres -d app
+```
+
+Query stored predictions:
+
+```sql
+SELECT * FROM predictions;
 ```
 
 ---
 
 ## Notes
 
-This project intentionally keeps the model simple and focuses on structure, reproducibility, and deployment. Later articles extend this setup with persistence, logging, and scaling considerations.
+This repository evolves over multiple articles. The `main` branch always reflects the latest state, while Git tags provide stable snapshots for each stage.
+
+The project is intentionally minimal but structured in a way that mirrors real-world applications, making it a solid foundation for further extensions.
 
